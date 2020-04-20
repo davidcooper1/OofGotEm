@@ -8,12 +8,19 @@
                         <Anchor point="TOP" y="-10"></Anchor>
                     </Anchors>
                 </FontString>
+                <FontString inherits="GameFontNormal" justifyH="LEFT" parentKey="SoundChannelLabel" text="Sound Channel">
+                    <Anchors>
+                        <Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM" y="-20"></Anchor>
+                        <Anchor point="LEFT" x="20"></Anchor>
+                    </Anchors>
+                </FontString>
             </Layer>
         </Layers>
         <Frames>
-            <Button parent="OofKill_OptionsPanel" name="OofKill_SoundChannelDropdown" inherits="UIDropDownMenuTemplate">
+            <Button name="OofKill_SoundChannelDropdown" parentKey="SoundChannel" inherits="UIDropDownMenuTemplate">
                 <Anchors>
-                    <Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM"></Anchor>
+                    <Anchor point="TOP" relativeKey="$parent.SoundChannelLabel" relativePoint="BOTTOM" y="-10"></Anchor>
+                    <Anchor point="LEFT" relativeKey="$parent.SoundChannelLabel" x="-20"></Anchor>
                 </Anchors>
                 <Scripts>
                     <OnLoad>

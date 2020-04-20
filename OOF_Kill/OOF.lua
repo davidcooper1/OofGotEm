@@ -2,11 +2,13 @@ local EventFrame = CreateFrame("Frame");
 EventFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED");
 EventFrame:RegisterEvent("COMBAT_LOG_EVENT");
 EventFrame:RegisterEvent("PLAYER_DEAD");
+EventFrame:RegisterEvent("ADDON_LOADED");
 
 local oofCount = 0;
 local soundChannels = { "Master", "SFX", "Music", "Ambience", "Dialog" };
+local soundChannel = nil;
 
-function EventFrame:OnEvent(event, ...)
+function EventFrame:OnEvent(event, arg1, ...)
 	if event == "COMBAT_LOG_EVENT_UNFILTERED" then
 		local _, eventType, _, sourceGUID, _, _, _, _, destinationName, _, _, _, swingOverkill, _, _, spellOverkill = CombatLogGetCurrentEventInfo();
 		if eventType == "PARTY_KILL" then
@@ -24,6 +26,10 @@ function EventFrame:OnEvent(event, ...)
 		end
 	elseif event == "PLAYER_DEAD" then
 		OofKill_QueueSound(0);
+	elseif (event == "ADDON_LOADED" and arg1 == "OOF_Kill") then
+		OofKill_Settings = {};
+		OofKill_Settings.SoundChannel = "Master";
+		OofKill_Previous_Version = GetAddOnMetadata("OOF_Kill", "Version");
 	end
 end
 
@@ -47,13 +53,15 @@ function OofKill_AddOptionsPanel(panel)
 	InterfaceOptions_AddCategory(panel);
 end
 
-function OofKill_SoundChannelDropdown_OnLoad()
+function OofKill_SoundChannelDropdown_OnLoad(dropDown)
 	local info = UIDropDownMenu_CreateInfo();
 	for _, v in pairs(soundChannels) do 
-		print(v);
 		info.text = v;
 		info.value = v;
-		info.func = function(self) print(v) end;
+		info.checked = UIDropDownMenu_GetSelectedName(dropDown) == v and 1 or nil;
+		info.func = function(self, arg1, arg2, checked)
+			UIDropDownMenu_SetSelectedName(dropDown, self:GetText(), true);
+		end;
 		UIDropDownMenu_AddButton(info);
 	end
 end
