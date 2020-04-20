@@ -4,5 +4,5 @@
 ## Version: 1.1.1
 ## SavedVariables: OofKill_Settings, OofKill_Previous_Version
 
-OOF.lua
 OOF.xml
+OOF.lua

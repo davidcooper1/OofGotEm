@@ -22,22 +22,12 @@
                     <Anchor point="TOP" relativeKey="$parent.SoundChannelLabel" relativePoint="BOTTOM" y="-10"></Anchor>
                     <Anchor point="LEFT" relativeKey="$parent.SoundChannelLabel" x="-20"></Anchor>
                 </Anchors>
-                <Scripts>
-                    <OnLoad>
-                        UIDropDownMenu_SetWidth(self, 200);
-                        UIDropDownMenu_Initialize(self, OofKill_SoundChannelDropdown_OnLoad);
-                    </OnLoad>
-
-                    <OnClick>
-                        OofKill_SoundChannelDropdown_OnClick(self);
-                    </OnClick>
-                </Scripts>
             </Button>
         </Frames>
-        <Scripts>
+        <!--<Scripts>
             <OnLoad>
                 OofKill_AddOptionsPanel(self);
             </OnLoad>
-        </Scripts>
+        </Scripts>-->
     </Frame>
 </Ui>
