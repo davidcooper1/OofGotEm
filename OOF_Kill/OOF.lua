@@ -4,6 +4,7 @@ EventFrame:RegisterEvent("COMBAT_LOG_EVENT");
 EventFrame:RegisterEvent("PLAYER_DEAD");
 
 local oofCount = 0;
+local soundChannels = { "Master", "SFX", "Music", "Ambience", "Dialog" };
 
 function EventFrame:OnEvent(event, ...)
 	if event == "COMBAT_LOG_EVENT_UNFILTERED" then
@@ -37,6 +38,28 @@ function OofKill_Sounds()
 	if oofCount < 0 then
 		oofCount = 0;
 	end
+end
+
+function OofKill_AddOptionsPanel(panel) 
+	panel.name = 'OOF Kill';
+	panel.okay = function(self) end;
+	panel.cancel = function(self) end;
+	InterfaceOptions_AddCategory(panel);
+end
+
+function OofKill_SoundChannelDropdown_OnLoad()
+	local info = UIDropDownMenu_CreateInfo();
+	for _, v in pairs(soundChannels) do 
+		print(v);
+		info.text = v;
+		info.value = v;
+		info.func = function(self) print(v) end;
+		UIDropDownMenu_AddButton(info);
+	end
+end
+
+function OofKill_SoundChannelDropdown_OnClick(self)
+	ToggleDropDownMenu(1, nil, self, "OofKill_SoundChannelDropdown", 0, 0);
 end
 
 EventFrame:SetScript("OnEvent", EventFrame.OnEvent);
