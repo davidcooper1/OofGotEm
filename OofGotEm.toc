@@ -1,5 +1,5 @@
 ## Interface: 120107, 120200
-## Title: OofKill
+## Title: OofGotEm
 ## Notes: Plays the Roblox "oof" when you get a kill or die.
 ## Author: Furiedsteel
 ## Version: 3.0.0

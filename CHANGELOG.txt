@@ -7,7 +7,7 @@ v3.0.0:
 	- Moved the options panel to the new Settings UI (Options > AddOns > OOF Kill). Type /oof to open it.
 	- Settings are no longer reset when the addon updates.
 	- Sound queue is capped so big AoE pulls don't stack dozens of oofs.
-	- Renamed the addon to OofKill to match the repository and moved its files to the repository root. Install it in AddOns\OofKill and remove the old OOF_Kill folder.
+	- Renamed the addon to OofGotEm to match the repository and moved its files to the repository root. Install it in AddOns\OofGotEm and remove the old OOF_Kill folder.
 	- Removed the old packaging/deploy files.
 
 v2.0.0:

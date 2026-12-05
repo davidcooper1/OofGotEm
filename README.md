@@ -1,12 +1,12 @@
-# OofKill
+# OofGotEm
 
 A WoW addon that plays the Roblox "oof" when you land a killing blow or die.
 
 ## Install
 
 Clone or copy this repository into `World of Warcraft\_retail_\Interface\AddOns\`
-so the folder is named **`OofKill`**. The folder name has to match
-`OofKill.toc`, or WoW won't load the addon.
+so the folder is named **`OofGotEm`**. The folder name has to match
+`OofGotEm.toc`, or WoW won't load the addon.
 
 ## Options
 
