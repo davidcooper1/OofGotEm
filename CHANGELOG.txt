@@ -9,6 +9,7 @@ v3.0.0:
 	- Sound queue is capped so big AoE pulls don't stack dozens of oofs.
 	- Renamed the addon to OofGotEm to match the repository and moved its files to the repository root. Install it in AddOns\OofGotEm and remove the old OOF_Kill folder.
 	- Removed the old packaging/deploy files.
+	- If a second copy of the addon is installed under another folder name, it now disables itself and says which folder to delete, instead of breaking the options panel.
 
 v2.0.0:
 	- Added option to change sound channel in interface options.

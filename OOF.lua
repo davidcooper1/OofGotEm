@@ -15,6 +15,20 @@
 
 local addonName = ...;
 
+-- If another copy of this addon (e.g. an old folder under a different name)
+-- already loaded, stay out of the way: both would register the same settings,
+-- which breaks the options panel, and every kill would oof twice.
+if OofGotEm_LoadedFrom then
+	local loadedFrom = OofGotEm_LoadedFrom;
+	local warner = CreateFrame("Frame");
+	warner:RegisterEvent("PLAYER_LOGIN");
+	warner:SetScript("OnEvent", function()
+		print(("|cffff8000OofGotEm:|r another copy is already loaded from AddOns\\%s, so the copy in AddOns\\%s is disabled. Delete the %s folder."):format(loadedFrom, addonName, addonName));
+	end);
+	return;
+end
+OofGotEm_LoadedFrom = addonName;
+
 local SOUND_FILE = "Interface\\AddOns\\" .. addonName .. "\\roblox-death-sound.mp3";
 local SOUND_SPACING = 0.1;  -- seconds between queued sounds
 local MAX_QUEUED_SOUNDS = 8; -- cap so a big AoE pull doesn't queue 40 oofs
