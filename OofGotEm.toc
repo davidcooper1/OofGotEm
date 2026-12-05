@@ -1,0 +1,9 @@
+## Interface: 120107, 120200
+## Title: OofGotEm
+## Notes: Plays the Roblox "oof" when you get a kill or die.
+## Author: Furiedsteel
+## Version: 3.0.0
+## SavedVariables: OofKill_Settings, OofKill_Previous_Version
+## IconTexture: Interface\Icons\Ability_Rogue_FeignDeath
+
+OOF.lua
