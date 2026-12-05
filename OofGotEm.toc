@@ -1,4 +1,4 @@
-## Interface: 120107, 120200
+## Interface: 120107, 120200, 16001
 ## Title: OofGotEm
 ## Notes: Plays the Roblox "oof" when you get a kill or die.
 ## Author: Furiedsteel

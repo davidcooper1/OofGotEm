@@ -78,7 +78,7 @@ jobs:
             echo
             echo "## Install"
             echo
-            printf 'Unzip `%s-%s.zip` into `World of Warcraft\\_retail_\\Interface\\AddOns`. The folder must be named `%s`.\n' "$ADDON" "${TAG#v}" "$ADDON"
+            printf 'Unzip `%s-%s.zip` into `_retail_\\Interface\\AddOns` (or `_forever_\\Interface\\AddOns` for WoW Forever). The folder must be named `%s`.\n' "$ADDON" "${TAG#v}" "$ADDON"
           } > release-notes.md
           cat release-notes.md
 

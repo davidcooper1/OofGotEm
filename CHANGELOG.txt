@@ -1,7 +1,7 @@
 Changes:
 
 v3.0.0:
-	- Updated for Midnight (12.x). The combat log is no longer readable by addons, so kills now come from the PARTY_KILL event.
+	- Updated for Midnight (12.x) and added support for WoW Forever (1.60.1). The combat log is no longer readable by addons, so kills now come from the PARTY_KILL event.
 	- The game hides who landed a killing blow, so the sound now plays for every party/raid kill (Play on party kills).
 	- New option: play on group member deaths.
 	- Moved the options panel to the new Settings UI (Options > AddOns > OOF Kill). Type /oof to open it.
