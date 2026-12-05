@@ -1,0 +1,112 @@
+name: Draft release
+
+# Drafts a GitHub release whenever main changes. The version comes from the
+# "## Version:" line in OofGotEm.toc, and the changelog is generated from the
+# commits since the last published release. Re-running for a version that
+# already has a draft replaces that draft instead of adding another one; a
+# version that's already published is skipped until the TOC version is bumped.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draft-release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ADDON: OofGotEm
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(grep -m1 '^## Version:' "$ADDON.toc" | sed 's/^## Version:[[:space:]]*//' | tr -d '\r')
+          if [ -z "$version" ]; then
+            echo "::error::No '## Version:' line found in $ADDON.toc"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version"
+
+      - name: Find existing release
+        id: existing
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # The tags endpoint doesn't return drafts, so search the release list.
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\"" | head -n1)
+          id=${release%% *}
+          draft=${release##* }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "draft=$draft" >> "$GITHUB_OUTPUT"
+          if [ -n "$id" ] && [ "$draft" = "false" ]; then
+            echo "::notice::$TAG is already published. Bump the version in $ADDON.toc to draft a new release."
+          fi
+
+      - name: Generate changelog
+        if: steps.existing.outputs.draft != 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          # Changes since the newest published (tagged) release reachable from main.
+          previous=$(git describe --tags --abbrev=0 HEAD 2>/dev/null || true)
+          range=${previous:+$previous..}HEAD
+          {
+            echo "## What's changed"
+            echo
+            git log "$range" --no-merges --reverse --pretty=format:'- %s (%h)'
+            echo
+            echo
+            if [ -n "$previous" ]; then
+              echo "**Full changelog:** https://github.com/$GITHUB_REPOSITORY/compare/$previous...$TAG"
+            fi
+            echo
+            echo "## Install"
+            echo
+            printf 'Unzip `%s-%s.zip` into `World of Warcraft\\_retail_\\Interface\\AddOns`. The folder must be named `%s`.\n' "$ADDON" "${TAG#v}" "$ADDON"
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Package addon
+        if: steps.existing.outputs.draft != 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p "build/$ADDON"
+          cp "$ADDON.toc" *.lua *.mp3 README.md CHANGELOG.txt "build/$ADDON/"
+          (cd build && zip -r "../$ADDON-$VERSION.zip" "$ADDON")
+          unzip -l "$ADDON-$VERSION.zip"
+
+      - name: Create or update draft release
+        if: steps.existing.outputs.draft != 'false'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_ID: ${{ steps.existing.outputs.id }}
+        run: |
+          if [ -n "$RELEASE_ID" ]; then
+            # Drafts have no tag yet, so replacing one is safe.
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+            echo "Replaced the existing draft for $TAG"
+          fi
+          gh release create "$TAG" "$ADDON-$VERSION.zip" \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "$ADDON $VERSION" \
+            --notes-file release-notes.md
+          echo "::notice::Drafted release $TAG"

@@ -28,3 +28,12 @@ Patch 12.0 took the combat log away from addons, so the addon now listens to the
 `PARTY_KILL`, `UNIT_DIED` and `PLAYER_DEAD` events instead. `PARTY_KILL` hides
 who landed the killing blow, so the addon can't tell your kills from your
 group's. It plays the sound for every party or raid kill.
+
+## Development and releases
+
+Work happens on the `dev` branch. Merging into `main` runs the **Draft release**
+workflow, which reads `## Version:` from `OofGotEm.toc`, builds `OofGotEm-<version>.zip`,
+and drafts a `v<version>` release with a changelog generated from the commits since
+the last release. Publish the draft on GitHub when it's ready. If that version is
+already published, the workflow skips it, so bump the TOC version for each release.
+You can also run the workflow by hand from the Actions tab.
