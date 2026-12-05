@@ -9,12 +9,8 @@
 	  UNIT_DIED  (unitGUID)                 - a unit died
 	  PLAYER_DEAD                           - you died
 
-	The GUID payloads may be "secret values" (they can't be compared or read by
-	addon code) when restrictions are active, e.g. in combat or in instances.
-	UnitTokenFromGUID() still accepts secret GUIDs, and its result only stays
-	secret for units outside your group, so it tells us whether the killer was
-	you, your pet, or a group member. If the killer can't be identified at all,
-	an option decides whether any group kill should play the sound instead.
+	The killer in PARTY_KILL is hidden from addons, so every party/raid kill
+	plays the sound.
 ]]
 
 local addonName = ...;
@@ -27,11 +23,9 @@ local SOUND_CHANNELS = { "Master", "SFX", "Music", "Ambience", "Dialog" };
 
 local DEFAULTS = {
 	SoundChannel = "Master",
-	PlayOnMyKills = true,          -- your killing blows and your pet's
+	PlayOnPartyKills = true,       -- any killing blow by you, your pet, or your group
 	PlayOnMyDeath = true,
-	PlayOnGroupKills = false,      -- any killing blow by a party/raid member
 	PlayOnGroupDeaths = false,     -- a party/raid member dies
-	FallbackToGroupKills = true,   -- when the killer is hidden, treat any group kill as yours
 	Debug = false,
 };
 
@@ -51,8 +45,10 @@ local function Debug(...)
 	end
 end
 
--- Returns a readable unit token for a GUID ("player", "pet", "party2", ...),
--- or nil if the unit isn't known to us or its identity is restricted.
+-- Returns a readable unit token for a GUID ("player", "party2", ...), or nil
+-- if the unit isn't known to us or its identity is restricted.
+-- UnitTokenFromGUID accepts secret GUIDs, and its result is only secret for
+-- units outside the group, so this works for group members in instances too.
 local function ResolveUnitToken(guid)
 	if guid == nil then
 		return nil;
@@ -63,56 +59,6 @@ local function ResolveUnitToken(guid)
 		return nil;
 	end
 	return token;
-end
-
-local function SafeUnitIsUnit(unit1, unit2)
-	local ok, result = pcall(UnitIsUnit, unit1, unit2);
-	if not ok or IsSecret(result) then
-		return false;
-	end
-	return result and true or false;
-end
-
-local function IsMineToken(token)
-	if token == "player" or token == "pet" or token == "vehicle" then
-		return true;
-	end
-	return SafeUnitIsUnit(token, "player") or (UnitExists("pet") and SafeUnitIsUnit(token, "pet"));
-end
-
-local function IsGroupToken(token)
-	return token:find("^party") ~= nil or token:find("^raid") ~= nil;
-end
-
--- Classifies who a GUID belongs to.
--- Returns "mine", "group", "other", or "unknown" (identity hidden).
-local function ClassifyGUID(guid)
-	if guid == nil then
-		return "unknown";
-	end
-
-	if not IsSecret(guid) then
-		if guid == UnitGUID("player") then
-			return "mine";
-		end
-		local petGUID = UnitGUID("pet");
-		if petGUID and not IsSecret(petGUID) and guid == petGUID then
-			return "mine";
-		end
-	end
-
-	local token = ResolveUnitToken(guid);
-	if token == nil then
-		-- A readable GUID that didn't match us and has no group token is someone else.
-		return IsSecret(guid) and "unknown" or "other";
-	end
-	if IsMineToken(token) then
-		return "mine";
-	end
-	if IsGroupToken(token) then
-		return "group";
-	end
-	return "other";
 end
 
 -- Sound ---------------------------------------------------------------------
@@ -133,40 +79,15 @@ end
 
 -- Event handlers ------------------------------------------------------------
 
-local function OnPartyKill(attackerGUID)
-	local s = OofKill_Settings;
-	local who = ClassifyGUID(attackerGUID);
-	Debug("PARTY_KILL attacker =", who);
-
-	if who == "mine" then
-		if s.PlayOnMyKills or s.PlayOnGroupKills then
-			QueueOof("my kill");
-		end
-	elseif who == "group" then
-		if s.PlayOnGroupKills then
-			QueueOof("group kill");
-		end
-	elseif who == "unknown" then
-		-- PARTY_KILL only fires for kills by you or your group, so this was a
-		-- group kill whose killer is hidden from addons.
-		if s.PlayOnGroupKills or (s.PlayOnMyKills and s.FallbackToGroupKills) then
-			QueueOof("group kill (killer hidden)");
-		end
-	end
-end
-
 local function OnUnitDied(unitGUID)
 	if not OofKill_Settings.PlayOnGroupDeaths then
 		return;
 	end
 
-	-- Mob GUIDs are secret in combat; those can never be group members.
-	if IsSecret(unitGUID) then
-		return;
-	end
-
+	-- Mobs resolve to a secret token (or nil) and are skipped.
 	local token = ResolveUnitToken(unitGUID);
-	if token and IsGroupToken(token) and not IsMineToken(token) and UnitIsPlayer(token) then
+	if token and (token:find("^party") or token:find("^raid"))
+			and not UnitIsUnit(token, "player") and UnitIsPlayer(token) then
 		QueueOof("group death");
 	end
 end
@@ -183,7 +104,6 @@ local function InitSettings()
 	if not tContains(SOUND_CHANNELS, OofKill_Settings.SoundChannel) then
 		OofKill_Settings.SoundChannel = DEFAULTS.SoundChannel;
 	end
-	OofKill_Previous_Version = C_AddOns.GetAddOnMetadata(addonName, "Version");
 end
 
 local function AddCheckbox(category, key, label, tooltip)
@@ -208,15 +128,10 @@ local function RegisterSettings()
 	Settings.CreateDropdown(category, channelSetting, GetChannelOptions,
 		"Which volume slider the oof follows.");
 
-	AddCheckbox(category, "PlayOnMyKills", "Play on my kills",
-		"Oof when you or your pet land a killing blow.");
+	AddCheckbox(category, "PlayOnPartyKills", "Play on party kills",
+		"Oof whenever you, your pet, or anyone in your party or raid lands a killing blow.");
 	AddCheckbox(category, "PlayOnMyDeath", "Play on my death",
 		"Oof when you die.");
-	AddCheckbox(category, "FallbackToGroupKills", "Play when killer is hidden",
-		"In combat and in dungeons/raids the game can hide who landed a killing blow. "
-		.. "When that happens, play the sound for any group kill rather than staying silent.");
-	AddCheckbox(category, "PlayOnGroupKills", "Play on all group kills",
-		"Oof whenever anyone in your party or raid lands a killing blow.");
 	AddCheckbox(category, "PlayOnGroupDeaths", "Play on group member deaths",
 		"Oof whenever a party or raid member dies.");
 
@@ -235,7 +150,9 @@ end
 
 frame:SetScript("OnEvent", function(self, event, ...)
 	if event == "PARTY_KILL" then
-		OnPartyKill(...);
+		if OofKill_Settings.PlayOnPartyKills then
+			QueueOof("party kill");
+		end
 	elseif event == "UNIT_DIED" then
 		OnUnitDied(...);
 	elseif event == "PLAYER_DEAD" then
